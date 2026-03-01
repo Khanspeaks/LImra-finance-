@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Limra Finance">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0A0A08">
+<meta name="msapplication-navbutton-color" content="#0A0A08">
+<title>Limra Finance</title>
+<script>
+// Inline PWA manifest injection
+const manifest = {
+  name: "Limra Finance",
+  short_name: "Limra",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#0A0A08",
+  theme_color: "#0A0A08",
+  orientation: "portrait",
+  icons: [{
+    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230A0A08'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='100' font-family='serif' fill='%23D4A843'%3EL%3C/text%3E%3C/svg%3E",
+    sizes: "192x192", type: "image/svg+xml"
+  }]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+const link = document.createElement('link');
+link.rel = 'manifest'; link.href = URL.createObjectURL(blob);
+document.currentScript.parentNode.appendChild(link);
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0A08;--bg2:#131310;--bg3:#1C1C18;--bg4:#252521;
+  --gold:#D4A843;--gold2:#F0C868;--gold-dim:rgba(212,168,67,0.15);
+  --cream:#EDE8DC;--muted:#6B6858;--muted2:#4A4839;
+  --green:#5DBF84;--green-dim:rgba(93,191,132,0.12);
+  --red:#E06060;--red-dim:rgba(224,96,96,0.12);
+  --blue:#6090E0;--blue-dim:rgba(96,144,224,0.12);
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --r:16px;--r2:12px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,20px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:'Syne',sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{display:flex;flex-direction:column;height:100dvh;width:100%;position:relative;overflow:hidden}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:none;padding-bottom:calc(90px + var(--safe-bottom));scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:block}
+/* Setup screen removed */
+/* INPUTS */
+input[type=text],input[type=number],input[type=date]{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;
+  padding:15px 14px;font-family:'JetBrains Mono',monospace;font-size:15px;
+  color:var(--cream);outline:none;margin-bottom:12px;transition:border-color .2s;
+  -webkit-appearance:none;appearance:none;min-height:52px}
+input:focus{border-color:var(--gold)}
+input::placeholder{color:var(--muted)}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{
+  -webkit-box-shadow:0 0 0 1000px #1C1C18 inset;-webkit-text-fill-color:var(--cream);caret-color:var(--cream)}
+.btn-primary{width:100%;background:var(--gold);color:#0A0A08;border:none;border-radius:12px;
+  padding:17px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;
+  min-height:56px;transition:opacity .15s,transform .1s}
+.btn-primary:active{opacity:.85;transform:scale(.98)}
+.btn-ghost{width:100%;background:var(--bg3);color:var(--muted);border:1px solid var(--border);
+  border-radius:12px;padding:16px;font-family:'Syne',sans-serif;font-size:15px;
+  font-weight:600;cursor:pointer;min-height:52px;transition:all .15s}
+.btn-ghost:active{background:var(--bg4)}
+/* TOPBAR */
+.topbar{padding:14px 18px 12px;padding-top:calc(14px + var(--safe-top));display:flex;align-items:center;
+  justify-content:space-between;background:var(--bg);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border)}
+.topbar-logo{font-size:21px;font-weight:800;letter-spacing:-.5px;color:var(--gold)}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.icon-btn{width:44px;height:44px;background:var(--bg3);border:1px solid var(--border);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
+.icon-btn:active{background:var(--bg4)}
+.icon-btn svg{width:18px;height:18px;stroke:var(--cream);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spinning{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* SUMMARY */
+.summary-strip{margin:14px 14px 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.summary-top{padding:12px 14px 8px;display:flex;justify-content:space-between;align-items:center}
+.summary-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.month-nav{display:flex;gap:4px;align-items:center}
+.month-nav button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;line-height:1;
+  padding:4px 8px;border-radius:6px;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.month-nav button:active{color:var(--gold)}
+.month-nav span{font-size:13px;font-weight:600;color:var(--cream);min-width:80px;text-align:center}
+.summary-cards{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border)}
+.sum-card{padding:14px 10px;border-right:1px solid var(--border)}
+.sum-card:last-child{border-right:none}
+.sum-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.sum-val{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.inc{color:var(--green)}.exp{color:var(--red)}.net-pos{color:var(--gold2)}.net-neg{color:var(--red)}
+/* FILTERS */
+.filter-row{padding:12px 14px 4px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;padding:9px 16px;border-radius:100px;font-size:12.5px;font-weight:600;cursor:pointer;
+  border:1px solid var(--border2);background:var(--bg2);color:var(--muted);transition:all .15s;
+  white-space:nowrap;min-height:40px;display:flex;align-items:center}
+.pill.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold2)}
+.pill:active{opacity:.7}
+.type-filter{padding:6px 14px 0;display:flex;gap:8px}
+.type-pill{flex:1;text-align:center;padding:10px 4px;border-radius:10px;font-size:12px;font-weight:700;
+  letter-spacing:.3px;cursor:pointer;border:1px solid var(--border);background:var(--bg2);
+  color:var(--muted);transition:all .15s;min-height:42px;display:flex;align-items:center;justify-content:center}
+.type-pill.all.active{background:var(--bg4);border-color:var(--border2);color:var(--cream)}
+.type-pill.exp.active{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.type-pill.inc.active{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.type-pill.tr.active{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+/* SEARCH */
+.search-wrap{padding:10px 14px 4px;position:relative}
+.search-wrap input{margin:0;padding-left:42px}
+.search-wrap svg{position:absolute;left:26px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+/* TX LIST */
+.section-label{padding:12px 14px 6px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.tx-list{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.tx-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;
+  display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;cursor:pointer;
+  transition:background .15s;position:relative;overflow:hidden;animation:fadeUp .25s ease both;min-height:72px}
+.tx-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.tx-card.expense::before{background:var(--red)}
+.tx-card.income::before{background:var(--green)}
+.tx-card.transfer::before{background:var(--blue)}
+.tx-card:active{background:var(--bg3)}
+.tx-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.tx-icon.expense{background:var(--red-dim)}.tx-icon.income{background:var(--green-dim)}.tx-icon.transfer{background:var(--blue-dim)}
+.tx-info{min-width:0}
+.tx-desc{font-size:13.5px;font-weight:600;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.tx-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.tx-proj{background:var(--gold-dim);color:var(--gold);padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600}
+.tx-amount{font-size:15px;font-weight:700;text-align:right;flex-shrink:0;white-space:nowrap}
+.tx-amount.expense{color:var(--red)}.tx-amount.income{color:var(--green)}.tx-amount.transfer{color:var(--blue)}
+.tx-pay{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);text-align:right;margin-top:3px;white-space:nowrap}
+.sbadge{font-size:9px;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace}
+.s-Cleared{background:rgba(93,191,132,.1);color:var(--green)}
+.s-Pending{background:rgba(224,96,96,.1);color:var(--red)}
+.s-Reconciled{background:rgba(96,144,224,.1);color:var(--blue)}
+/* EMPTY */
+.empty-state{padding:60px 24px;text-align:center;display:none}
+.empty-state.show{display:block}
+.empty-emoji{font-size:52px;margin-bottom:16px}
+.empty-title{font-size:17px;font-weight:600;margin-bottom:6px}
+.empty-sub{font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace;line-height:1.7}
+.loading-bar{height:2px;background:var(--gold);width:0;position:fixed;top:0;left:0;z-index:9999;transition:width .4s ease;border-radius:0 2px 2px 0}
+/* OVERLAY & DRAWER */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;backdrop-filter:blur(4px)}
+.overlay.show{display:block}
+.drawer{position:fixed;bottom:0;left:0;right:0;width:100%;transform:translateY(100%);background:var(--bg2);
+  border-radius:22px 22px 0 0;border:1px solid var(--border2);border-bottom:none;z-index:101;
+  transition:transform .35s cubic-bezier(.32,.72,0,1);max-height:92dvh;display:flex;flex-direction:column}
+.drawer.open{transform:translateY(0)}
+.drawer-handle{width:40px;height:4px;background:var(--muted2);border-radius:2px;margin:14px auto 0;flex-shrink:0}
+.drawer-header{padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0}
+.drawer-title{font-size:17px;font-weight:700}
+.drawer-close{width:36px;height:36px;background:var(--bg3);border:none;border-radius:50%;color:var(--muted);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.drawer-close:active{background:var(--bg4)}
+.drawer-body{padding:18px 20px;overflow-y:auto;flex:1;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.drawer-body::-webkit-scrollbar{display:none}
+/* FORM */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.form-group input[type=text],.form-group input[type=number],.form-group input[type=date],.form-group textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;
+  padding:14px 14px;font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--cream);
+  outline:none;margin:0;transition:border-color .2s;-webkit-appearance:none;appearance:none;min-height:52px}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--gold)}
+.form-group textarea{resize:none;min-height:76px;line-height:1.6}
+.seg-group{display:flex;gap:6px;flex-wrap:wrap}
+.seg-btn{flex:1;min-width:80px;padding:12px 6px;border-radius:10px;font-size:12.5px;font-weight:600;
+  cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--muted);
+  transition:all .15s;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center}
+.seg-btn:active{opacity:.7}
+.ae{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.ai{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.at{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+.ap{background:var(--gold-dim);border-color:var(--gold);color:var(--gold2)}
+.am{background:rgba(155,100,200,.12);border-color:#9B6EE0;color:#C090FF}
+.as2{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.drawer-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;flex-shrink:0;padding-bottom:calc(14px + var(--safe-bottom))}
+.btn-save{flex:1;background:var(--gold);color:#0A0A08;border:none;border-radius:12px;padding:16px;
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:opacity .15s;min-height:54px}
+.btn-save:active{opacity:.85}
+.btn-save:disabled{opacity:.5}
+.btn-del{width:54px;background:var(--red-dim);color:var(--red);border:1px solid rgba(224,96,96,.25);
+  border-radius:12px;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;min-height:54px}
+.btn-del:active{background:rgba(224,96,96,.25)}
+/* DETAIL */
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--border)}
+.detail-row:last-child{border-bottom:none}
+.detail-key{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);flex:1;padding-top:2px}
+.detail-val{font-size:14px;font-weight:600;text-align:right;flex:1.5;word-break:break-word}
+/* SETTINGS */
+.settings-group{margin:14px 14px 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.settings-row{padding:18px 16px;display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;min-height:58px}
+.settings-row:last-child{border-bottom:none}
+.settings-row:active{background:var(--bg3)}
+.settings-label{font-size:15px;font-weight:500}
+.settings-val{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync-status{display:flex;align-items:center;gap:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.dot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.err{background:var(--red)}
+.dot.loading{background:var(--gold);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.code-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#A8E6C0;line-height:1.85;
+  overflow:auto;white-space:pre;margin:8px 0;max-height:220px;-webkit-overflow-scrolling:touch}
+/* TOAST */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--bg3);
+  border:1px solid var(--border2);border-radius:100px;padding:12px 22px;font-size:14px;
+  color:var(--cream);z-index:500;opacity:0;transition:opacity .3s,bottom .3s;
+  white-space:nowrap;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;bottom:112px}
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;width:100%;background:var(--bg2);
+  border-top:1px solid var(--border);display:flex;align-items:stretch;padding-bottom:var(--safe-bottom);z-index:50}
+.nav-btn{flex:1;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;border:none;background:none;color:var(--muted);transition:color .15s;
+  min-height:58px;justify-content:center}
+.nav-btn.active{color:var(--gold)}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn span{font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.nav-add-wrap{flex:1;display:flex;align-items:center;justify-content:center}
+.nav-add{width:58px;height:58px;background:var(--gold);border-radius:50%;display:flex;align-items:center;
+  justify-content:center;margin:-20px auto 0;border:3px solid var(--bg);
+  box-shadow:0 4px 22px rgba(212,168,67,.45);cursor:pointer;transition:transform .15s;flex-shrink:0}
+.nav-add:active{transform:scale(.9)}
+.nav-add svg{width:24px;height:24px;stroke:#0A0A08;fill:none;stroke-width:2.4}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="loading-bar" id="lb"></div>
+<div class="toast" id="toast"></div>
+<div id="app">
+
+<!-- MAIN -->
+<div id="main-screen" class="screen active">
+  <div class="topbar">
+    <div class="topbar-logo">LIMRA</div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="syncData()" title="Sync">
+        <svg id="sync-icon" viewBox="0 0 24 24"><path d="M4 12c0-4.418 3.582-8 8-8 2.5 0 4.73 1.15 6.22 2.94M20 12c0 4.418-3.582 8-8 8-2.5 0-4.73-1.15-6.22-2.94"/><polyline points="20,8 20,4 16,4"/><polyline points="4,16 4,20 8,20"/></svg>
+      </div>
+      <div class="icon-btn" onclick="showScreen('settings')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+      </div>
+    </div>
+  </div>
+  <div class="summary-strip">
+    <div class="summary-top">
+      <span class="summary-label">Monthly Summary</span>
+      <div class="month-nav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <span id="month-label">—</span>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+    <div class="summary-cards">
+      <div class="sum-card"><div class="sum-label">Income</div><div class="sum-val inc" id="s-inc">₹0</div></div>
+      <div class="sum-card"><div class="sum-label">Expense</div><div class="sum-val exp" id="s-exp">₹0</div></div>
+      <div class="sum-card"><div class="sum-label">Net</div><div class="sum-val" id="s-net">₹0</div></div>
+    </div>
+  </div>
+  <div class="filter-row" id="pfilter">
+    <div class="pill active" data-p="All" onclick="setProj(this)">All</div>
+    <div class="pill" data-p="Limra Home" onclick="setProj(this)">🏠 Home</div>
+    <div class="pill" data-p="Limra Eco" onclick="setProj(this)">🌿 Eco</div>
+    <div class="pill" data-p="Office" onclick="setProj(this)">🏢 Office</div>
+    <div class="pill" data-p="Personal" onclick="setProj(this)">👤 Personal</div>
+    <div class="pill" data-p="Limra Farms" onclick="setProj(this)">🌾 Farms</div>
+    <div class="pill" data-p="New Home" onclick="setProj(this)">🏡 New Home</div>
+  </div>
+  <div class="type-filter">
+    <div class="type-pill all active" onclick="setType(this,'all')">All</div>
+    <div class="type-pill exp" onclick="setType(this,'expense')">💸 Expense</div>
+    <div class="type-pill inc" onclick="setType(this,'income')">💰 Income</div>
+    <div class="type-pill tr" onclick="setType(this,'transfer')">🔄 Transfer</div>
+  </div>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" id="search-in" placeholder="Search entries…" oninput="renderList()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+  </div>
+  <div class="section-label" id="list-lbl">Transactions</div>
+  <div class="tx-list" id="tx-list"></div>
+  <div class="empty-state" id="empty-state">
+    <div class="empty-emoji">🔍</div>
+    <div class="empty-title">No entries found</div>
+    <div class="empty-sub">Adjust filters or tap + to add</div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings-screen" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="icon-btn" onclick="showScreen('main')"><svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg></div>
+      <span style="font-weight:700;font-size:16px">Settings</span>
+    </div>
+  </div>
+  <div class="sync-status"><div class="dot" id="sdot"></div><span id="stext">Not connected</span></div>
+  <div id="debug-out" style="display:none;margin:0 13px 14px;background:#0d1a0d;border:1px solid #2a4a2a;border-radius:10px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#7ddd9a;line-height:1.7;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow-y:auto"></div>
+  <div style="padding:0 13px 6px;display:flex;gap:8px">
+    <button onclick="document.getElementById('debug-out').style.display='none';document.getElementById('debug-out').textContent=''" style="background:var(--bg3);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;cursor:pointer">Clear Debug</button>
+    <button onclick="testConnection()" style="background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;cursor:pointer">Test Connection</button>
+  </div>
+
+  <!-- Connect to Sheet -->
+  <div style="padding:0 13px 14px">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Google Sheet Connection</div>
+    <input type="text" id="url-in" placeholder="Paste Web App URL here…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:12px 13px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cream);width:100%;outline:none">
+    <button class="btn-primary" onclick="connectSheet()" style="padding:12px;font-size:13px">Connect &amp; Sync →</button>
+  </div>
+
+  <div class="settings-group">
+    <div class="settings-row" onclick="syncData()"><span class="settings-label">Sync Now</span><span style="color:var(--muted)">⟳</span></div>
+    <div class="settings-row" onclick="exportCSV()"><span class="settings-label">Export as CSV</span><span style="color:var(--muted)">↓</span></div>
+    <div class="settings-row" onclick="clearAll()"><span class="settings-label" style="color:var(--red)">Clear All Data</span><span style="color:var(--red)">›</span></div>
+  </div>
+  <div style="padding:18px 13px 0">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);letter-spacing:2px;margin-bottom:8px;text-transform:uppercase">Apps Script (also in Excel "Apps Script Setup" tab)</div>
+    <div class="code-box" id="script-box"></div>
+    <button class="btn-ghost" onclick="copyScript()" style="margin-top:0">Copy Script</button>
+  </div>
+  <div style="height:80px"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bnav">
+  <button class="nav-btn active" id="nav-main" onclick="showScreen('main')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Dashboard</span>
+  </button>
+  <div class="nav-add-wrap"><div class="nav-add" onclick="openAdd()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+  <button class="nav-btn" id="nav-settings" onclick="showScreen('settings')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    <span>Settings</span>
+  </button>
+</div>
+</div>
+
+<!-- FORM DRAWER -->
+<div class="overlay" id="form-ov" onclick="closeD('form')"></div>
+<div class="drawer" id="form-dr">
+  <div class="drawer-handle"></div>
+  <div class="drawer-header">
+    <span class="drawer-title" id="form-title">New Entry</span>
+    <button class="drawer-close" onclick="closeD('form')">✕</button>
+  </div>
+  <div class="drawer-body">
+    <input type="hidden" id="eid">
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <div class="seg-group">
+        <button class="seg-btn ae" data-v="expense" onclick="pick('t',this)">💸 Expense</button>
+        <button class="seg-btn" data-v="income" onclick="pick('t',this)">💰 Income</button>
+        <button class="seg-btn" data-v="transfer" onclick="pick('t',this)">🔄 Transfer</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input type="text" id="fd" placeholder="e.g. Cement purchase – 50 bags" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Amount (₹)</label>
+      <input type="number" id="fa" placeholder="0" min="0" step="1" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input type="date" id="fdt" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Project</label>
+      <div class="seg-group" style="flex-wrap:wrap">
+        <button class="seg-btn ap" data-v="Limra Home" onclick="pick('p',this)">🏠 Home</button>
+        <button class="seg-btn" data-v="Limra Eco" onclick="pick('p',this)">🌿 Eco</button>
+        <button class="seg-btn" data-v="Office" onclick="pick('p',this)">🏢 Office</button>
+        <button class="seg-btn" data-v="Personal" onclick="pick('p',this)">👤 Personal</button>
+        <button class="seg-btn" data-v="Limra Farms" onclick="pick('p',this)">🌾 Farms</button>
+        <button class="seg-btn" data-v="New Home" onclick="pick('p',this)">🏡 New Home</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Payment Mode</label>
+      <div class="seg-group">
+        <button class="seg-btn am" data-v="Cash" onclick="pick('m',this)">💵 Cash</button>
+        <button class="seg-btn" data-v="Bank Transfer" onclick="pick('m',this)">🏦 Bank</button>
+        <button class="seg-btn" data-v="UPI" onclick="pick('m',this)">📱 UPI</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <div class="seg-group">
+        <button class="seg-btn as2" data-v="Cleared" onclick="pick('s',this)">✓ Cleared</button>
+        <button class="seg-btn" data-v="Pending" onclick="pick('s',this)">⏳ Pending</button>
+        <button class="seg-btn" data-v="Reconciled" onclick="pick('s',this)">🔄 Reconciled</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category (optional)</label>
+      <input type="text" id="fc" placeholder="Materials, Labour, Utilities…" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Account / Party (optional)</label>
+      <input type="text" id="fac" placeholder="Bank, vendor, or person" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Invoice / Ref No. (optional)</label>
+      <input type="text" id="fr" placeholder="INV-001, UPI ref…" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <textarea id="fn" placeholder="Any extra remarks…" autocomplete="off" spellcheck="false"></textarea>
+    </div>
+  </div>
+  <div class="drawer-footer">
+    <button class="btn-save" id="save-btn" onclick="saveEntry()">Save Entry</button>
+    <button class="btn-del" id="del-btn" onclick="deleteEntry()" style="display:none">🗑</button>
+  </div>
+</div>
+
+<!-- DETAIL DRAWER -->
+<div class="overlay" id="detail-ov" onclick="closeD('detail')"></div>
+<div class="drawer" id="detail-dr">
+  <div class="drawer-handle"></div>
+  <div class="drawer-header">
+    <span class="drawer-title" id="dtitle">Transaction</span>
+    <button class="drawer-close" onclick="closeD('detail')">✕</button>
+  </div>
+  <div class="drawer-body" id="dbody"></div>
+  <div class="drawer-footer">
+    <button class="btn-save" onclick="editFromDetail()">✏ Edit Entry</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════
+// EXACT COLUMN MAP (matches Excel)
+// A=date B=description C=type D=project E=amount(₹)
+// F=payment mode G=category H=account/party I=status
+// J=invoice/ref K=net(formula) L=notes M=_AppID
+// ═══════════════════════
+
+let TX=[],url=localStorage.getItem('L_url')||'',cm=new Date().getMonth(),cy=new Date().getFullYear();
+let fp='All',ft='all',eid=null,did=null;
+let fT='expense',fP='Limra Home',fM='Cash',fS='Cleared';
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PE={'Limra Home':'🏠','Limra Eco':'🌿','Office':'🏢','Personal':'👤','Limra Farms':'🌾','New Home':'🏡'};
+
+const SCRIPT=`const SHEET_NAME = "Transactions";
+const DATA_START_ROW = 4;
+// Columns: A=date B=description C=type D=project E=amount(₹)
+// F=payment mode G=category H=account/party I=status
+// J=invoice/ref K=net(formula) L=notes M=_AppID
+
+function doGet(e) {
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet()
+      .getSheetByName(SHEET_NAME);
+    const last = sheet.getLastRow();
+    if (last < DATA_START_ROW) return json({data:[]});
+    const vals = sheet.getRange(DATA_START_ROW,1,
+      last-DATA_START_ROW+1,13).getValues();
+    const rows = vals.filter(r=>r[1]!=="").map((r,i)=>({
+      id:          String(r[12]||(DATA_START_ROW+i)),
+      date:        fmtDate(r[0]),
+      description: r[1],
+      type:        String(r[2]).toLowerCase(),
+      project:     r[3],
+      amount:      parseFloat(r[4])||0,
+      payment:     r[5],
+      category:    r[6]||"",
+      account:     r[7]||"",
+      status:      r[8]||"Cleared",
+      ref:         r[9]||"",
+      notes:       r[11]||""
+    }));
+    return json({data:rows,total:rows.length});
+  } catch(e){ return json({error:e.message}); }
+}
+
+function doPost(e) {
+  try {
+    const b = JSON.parse(e.postData.contents);
+    const sheet = SpreadsheetApp.getActiveSpreadsheet()
+      .getSheetByName(SHEET_NAME);
+    if (b.action==="add") {
+      const id = String(Date.now());
+      sheet.appendRow([b.date,b.description,cap(b.type),b.project,
+        parseFloat(b.amount),b.payment,b.category||"",
+        b.account||"",b.status||"Cleared",b.ref||"",
+        "",b.notes||"",id]);
+      const nr = sheet.getLastRow();
+      sheet.getRange(nr,11).setFormula(
+        \`=IF(C\${nr}="Income",E\${nr},IF(C\${nr}="Expense",-E\${nr},E\${nr}))\`);
+      return json({ok:true,id});
+    }
+    if (b.action==="edit") {
+      const r=findRow(sheet,b.id);
+      if(!r) return json({ok:false,error:"Not found"});
+      [b.date,b.description,cap(b.type),b.project,
+       parseFloat(b.amount),b.payment,b.category||"",
+       b.account||"",b.status||"Cleared",b.ref||""]
+        .forEach((v,i)=>sheet.getRange(r,i+1).setValue(v));
+      sheet.getRange(r,12).setValue(b.notes||"");
+      return json({ok:true});
+    }
+    if (b.action==="delete") {
+      const r=findRow(sheet,b.id);
+      if(!r) return json({ok:false,error:"Not found"});
+      sheet.deleteRow(r);
+      return json({ok:true});
+    }
+    return json({ok:false,error:"Unknown action"});
+  } catch(e){ return json({error:e.message}); }
+}
+
+function findRow(sheet,id) {
+  const last=sheet.getLastRow();
+  if(last<DATA_START_ROW) return null;
+  const ids=sheet.getRange(DATA_START_ROW,13,
+    last-DATA_START_ROW+1,1).getValues();
+  for(let i=0;i<ids.length;i++)
+    if(String(ids[i][0])===String(id)) return DATA_START_ROW+i;
+  return null;
+}
+function fmtDate(d){
+  if(!d) return "";
+  if(d instanceof Date)
+    return Utilities.formatDate(d,
+      Session.getScriptTimeZone(),"yyyy-MM-dd");
+  return String(d);
+}
+function cap(s){ return s?s[0].toUpperCase()+s.slice(1).toLowerCase():""; }
+function json(obj){
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+window.onload=()=>{
+  document.getElementById('script-box').textContent=SCRIPT;
+  document.getElementById('fdt').value=today();
+  const saved=localStorage.getItem('L_tx');
+  if(saved){TX=JSON.parse(saved);}
+  showScreen('main');
+  renderAll();
+  if(url) syncData();
+  updUrlDisp();
+};
+
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const map={main:'main-screen',settings:'settings-screen',setup:'setup-screen'};
+  const el=document.getElementById(map[n]);
+  if(el){el.classList.add('active');el.scrollTop=0;}
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(n==='main') document.getElementById('nav-main')?.classList.add('active');
+  if(n==='settings'){
+    document.getElementById('nav-settings')?.classList.add('active');
+    const inp=document.getElementById('url-in');
+    if(inp && url) inp.value=url;
+  }
+  document.getElementById('bnav').style.display='flex';
+}
+
+function connectSheet(){
+  const inp=document.getElementById('url-in');
+  const u=(inp?.value||'').trim();
+  if(!u||!u.startsWith('https://')) return toast('⚠ Paste a valid Web App URL');
+  url=u;localStorage.setItem('L_url',u);
+  syncData();
+}
+
+async function syncData(){
+  if(!url){toast('⚠ No sheet connected — go to Settings');return;}
+  setSpin(true);setDot('loading','Syncing…');
+  const debugEl=document.getElementById('debug-out');
+  if(debugEl){debugEl.style.display='block';debugEl.textContent='Syncing…\nURL: '+url;}
+  try{
+    const fetchUrl=url+(url.includes('?')?'&':'?')+'t='+Date.now();
+    if(debugEl) debugEl.textContent='Fetching:\n'+fetchUrl;
+    const r=await fetch(fetchUrl);
+    const status=r.status;
+    const text=await r.text();
+    if(debugEl) debugEl.textContent='HTTP '+status+'\nRaw response:\n'+text.substring(0,600);
+    let j;
+    try{j=JSON.parse(text);}catch(pe){
+      throw new Error('Not valid JSON. Is the Apps Script deployed correctly? Got: '+text.substring(0,200));
+    }
+    if(j.error) throw new Error('Apps Script error: '+j.error);
+    if(Array.isArray(j.data)){
+      TX=j.data.map(r=>({
+        id:String(r.id||Date.now()),date:r.date||today(),
+        description:r.description||'',type:(r.type||'expense').toLowerCase(),
+        project:r.project||'Office',amount:parseFloat(r.amount)||0,
+        payment:r.payment||'Cash',category:r.category||'',
+        account:r.account||'',status:r.status||'Cleared',
+        ref:r.ref||'',notes:r.notes||''
+      }));
+      saveLocal();renderAll();
+      setDot('ok',`Synced · ${TX.length} entries`);
+      toast(`✓ Synced ${TX.length} entries`);
+      if(debugEl) debugEl.textContent='✓ SUCCESS — '+TX.length+' entries loaded';
+    } else {
+      throw new Error('Unexpected response shape: '+JSON.stringify(j).substring(0,300));
+    }
+  }catch(e){
+    setDot('err','Sync failed');
+    toast('✕ '+e.message.substring(0,60));
+    if(debugEl) debugEl.textContent=(debugEl.textContent||'')+'\n\n❌ ERROR:\n'+e.message;
+  }
+  setSpin(false);
+}
+
+async function push(action,data){
+  if(!url) return null;
+  const debugEl=document.getElementById('debug-out');
+  try{
+    // text/plain avoids CORS preflight — needed for Google Apps Script
+    if(debugEl){debugEl.style.display='block';debugEl.textContent='POSTing action: '+action+'\n'+JSON.stringify(data).substring(0,200);}
+    const r=await fetch(url,{method:'POST',
+      body:JSON.stringify({action,...data}),
+      headers:{'Content-Type':'text/plain;charset=utf-8'}});
+    const text=await r.text();
+    if(debugEl) debugEl.textContent=(debugEl.textContent||'')+'\nPOST response: '+text.substring(0,300);
+    let j;
+    try{j=JSON.parse(text);}catch(e){return null;}
+    return j;
+  }catch(e){
+    if(debugEl) debugEl.textContent=(debugEl.textContent||'')+'\n❌ POST error: '+e.message;
+    // Fallback: GET with payload param
+    try{
+      const payload=encodeURIComponent(JSON.stringify({action,...data}));
+      const r2=await fetch(url+'?payload='+payload+'&t='+Date.now());
+      return await r2.json();
+    }catch(e2){return null;}
+  }
+}
+
+function renderAll(){updMonth();updSummary();renderList();}
+function updMonth(){document.getElementById('month-label').textContent=`${MO[cm]} ${cy}`;}
+function changeMonth(d){cm+=d;if(cm<0){cm=11;cy--;}if(cm>11){cm=0;cy++;}renderAll();}
+
+function getFiltered(){
+  const q=(document.getElementById('search-in')?.value||'').toLowerCase();
+  return TX.filter(t=>{
+    const d=new Date(t.date);
+    return d.getMonth()===cm&&d.getFullYear()===cy
+      &&(fp==='All'||t.project===fp)
+      &&(ft==='all'||t.type===ft)
+      &&(!q||t.description.toLowerCase().includes(q)
+           ||t.project.toLowerCase().includes(q)
+           ||(t.category||'').toLowerCase().includes(q)
+           ||(t.account||'').toLowerCase().includes(q));
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+}
+
+function updSummary(){
+  const all=TX.filter(t=>{const d=new Date(t.date);return d.getMonth()===cm&&d.getFullYear()===cy;});
+  const inc=all.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const exp=all.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('s-inc').textContent=fmt(inc);
+  document.getElementById('s-exp').textContent=fmt(exp);
+  const net=inc-exp,el=document.getElementById('s-net');
+  el.textContent=(net>=0?'+':'')+fmt(Math.abs(net));
+  el.className='sum-val '+(net>=0?'net-pos':'net-neg');
+}
+
+function renderList(){
+  const list=document.getElementById('tx-list'),empty=document.getElementById('empty-state');
+  const items=getFiltered();
+  document.getElementById('list-lbl').textContent=`${items.length} Entries`;
+  if(!items.length){list.innerHTML='';empty.classList.add('show');return;}
+  empty.classList.remove('show');
+  list.innerHTML=items.map((t,i)=>`
+    <div class="tx-card ${t.type}" style="animation-delay:${Math.min(i,15)*.03}s" onclick="openDetail('${t.id}')">
+      <div class="tx-icon ${t.type}">${tEmoji(t.type)}</div>
+      <div class="tx-info">
+        <div class="tx-desc">${esc(t.description)}</div>
+        <div class="tx-meta">
+          <span class="tx-proj">${PE[t.project]||''} ${t.project}</span>
+          <span>${fmtD(t.date)}</span>
+          ${t.status&&t.status!=='Cleared'?`<span class="sbadge s-${t.status}">${t.status}</span>`:''}
+        </div>
+      </div>
+      <div>
+        <div class="tx-amount ${t.type}">${t.type==='expense'?'−':'+'}${fmt(t.amount)}</div>
+        <div class="tx-pay">${pIcon(t.payment)} ${t.payment}</div>
+      </div>
+    </div>`).join('');
+}
+
+function setProj(el){document.querySelectorAll('#pfilter .pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');fp=el.dataset.p;renderList();updSummary();}
+function setType(el,type){document.querySelectorAll('.type-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');ft=type;renderList();}
+
+function openAdd(){
+  eid=null;
+  document.getElementById('form-title').textContent='New Entry';
+  document.getElementById('del-btn').style.display='none';
+  document.getElementById('eid').value='';
+  ['fd','fa','fc','fac','fr','fn'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fdt').value=today();
+  fT='expense';fP='Limra Home';fM='Cash';fS='Cleared';
+  syncSegs();openD('form');
+}
+
+function openEdit(id){
+  const t=TX.find(x=>x.id===id);if(!t)return;
+  eid=id;closeD('detail');
+  document.getElementById('form-title').textContent='Edit Entry';
+  document.getElementById('del-btn').style.display='flex';
+  document.getElementById('eid').value=id;
+  document.getElementById('fd').value=t.description;
+  document.getElementById('fa').value=t.amount;
+  document.getElementById('fdt').value=t.date;
+  document.getElementById('fc').value=t.category||'';
+  document.getElementById('fac').value=t.account||'';
+  document.getElementById('fr').value=t.ref||'';
+  document.getElementById('fn').value=t.notes||'';
+  fT=t.type;fP=t.project;fM=t.payment;fS=t.status||'Cleared';
+  syncSegs();openD('form');
+}
+
+function pick(g,btn){
+  const v=btn.dataset.v;
+  if(g==='t')fT=v;else if(g==='p')fP=v;else if(g==='m')fM=v;else if(g==='s')fS=v;
+  syncSegs();
+}
+function syncSegs(){
+  // type
+  document.querySelectorAll('[data-v][onclick*="\'t\'"]').forEach(b=>{
+    const v=b.dataset.v,cls={'expense':'ae','income':'ai','transfer':'at'};
+    b.className='seg-btn'+(v===fT?' '+(cls[v]||''):'');
+  });
+  // project
+  document.querySelectorAll('[data-v][onclick*="\'p\'"]').forEach(b=>{
+    b.className='seg-btn'+(b.dataset.v===fP?' ap':'');
+  });
+  // payment
+  document.querySelectorAll('[data-v][onclick*="\'m\'"]').forEach(b=>{
+    b.className='seg-btn'+(b.dataset.v===fM?' am':'');
+  });
+  // status
+  document.querySelectorAll('[data-v][onclick*="\'s\'"]').forEach(b=>{
+    const v=b.dataset.v,cls={'Cleared':'as2','Pending':'ae','Reconciled':'at'};
+    b.className='seg-btn'+(v===fS?' '+(cls[v]||''):'');
+  });
+}
+
+async function saveEntry(){
+  const desc=document.getElementById('fd').value.trim();
+  const amt=parseFloat(document.getElementById('fa').value);
+  const date=document.getElementById('fdt').value;
+  if(!desc) return toast('⚠ Add a description');
+  if(!amt||amt<=0) return toast('⚠ Enter a valid amount');
+  if(!date) return toast('⚠ Pick a date');
+  const entry={
+    id:eid||String(Date.now()),date,description:desc,
+    type:fT,project:fP,amount:amt,payment:fM,status:fS,
+    category:document.getElementById('fc').value.trim(),
+    account:document.getElementById('fac').value.trim(),
+    ref:document.getElementById('fr').value.trim(),
+    notes:document.getElementById('fn').value.trim(),
+  };
+  const btn=document.getElementById('save-btn');
+  btn.textContent='Saving…';btn.disabled=true;
+  if(eid){
+    const idx=TX.findIndex(t=>t.id===eid);if(idx>-1)TX[idx]=entry;
+    const res=await push('edit',entry);
+    toast(res?.ok!==false?'✓ Updated in sheet':'✓ Updated locally');
+  }else{
+    TX.unshift(entry);
+    const res=await push('add',entry);
+    if(res?.ok&&res.id)TX[0].id=res.id;
+    toast(res?.ok?'✓ Saved to sheet':'✓ Saved locally');
+  }
+  btn.textContent='Save Entry';btn.disabled=false;
+  saveLocal();closeD('form');renderAll();
+}
+
+async function deleteEntry(){
+  if(!eid||!confirm('Delete this entry?'))return;
+  TX=TX.filter(t=>t.id!==eid);
+  await push('delete',{id:eid});
+  saveLocal();closeD('form');renderAll();toast('🗑 Deleted');
+}
+
+function openDetail(id){
+  const t=TX.find(x=>x.id===id);if(!t)return;did=id;
+  document.getElementById('dtitle').textContent=`${tEmoji(t.type)} ${cap(t.type)}`;
+  const rows=[
+    ['Description',esc(t.description)],
+    ['Amount',`<span style="font-size:18px;color:${t.type==='expense'?'var(--red)':t.type==='income'?'var(--green)':'var(--blue)'}">${t.type==='expense'?'−':'+'}${fmt(t.amount)}</span>`],
+    ['Date',fmtD(t.date)],
+    ['Project',`${PE[t.project]||''} ${t.project}`],
+    ['Payment',`${pIcon(t.payment)} ${t.payment}`],
+    ['Status',`<span class="sbadge s-${t.status}">${t.status||'Cleared'}</span>`],
+    t.category?['Category',esc(t.category)]:null,
+    t.account?['Account / Party',esc(t.account)]:null,
+    t.ref?['Invoice / Ref',esc(t.ref)]:null,
+    t.notes?['Notes',esc(t.notes)]:null,
+  ].filter(Boolean);
+  document.getElementById('dbody').innerHTML=
+    rows.map(([k,v])=>`<div class="detail-row"><span class="detail-key">${k}</span><span class="detail-val">${v}</span></div>`).join('');
+  openD('detail');
+}
+function editFromDetail(){if(did)openEdit(did);}
+
+function openD(id){
+  document.getElementById(`${id}-ov`).classList.add('show');
+  requestAnimationFrame(()=>document.getElementById(`${id}-dr`).classList.add('open'));
+}
+function closeD(id){
+  document.getElementById(`${id}-ov`).classList.remove('show');
+  document.getElementById(`${id}-dr`).classList.remove('open');
+  if(id==='detail')did=null;
+}
+
+function updUrlDisp(){
+  // kept for compatibility — url-disp element removed, URL now shown in input field
+  const inp=document.getElementById('url-in');
+  if(inp && url && !inp.value) inp.value=url;
+}
+function clearAll(){
+  if(!confirm('Clear all data and settings?'))return;
+  localStorage.clear();TX=[];url='';toast('Cleared');showScreen('settings');renderAll();
+}
+function copyScript(){
+  navigator.clipboard.writeText(SCRIPT).then(()=>toast('✓ Script copied!')).catch(()=>toast('Select & copy manually'));
+}
+function exportCSV(){
+  if(!TX.length)return toast('No data to export');
+  const h=['Date','Description','Type','Project','Amount (₹)','Payment Mode','Category','Account / Party','Status','Invoice / Ref','Notes'];
+  const rows=TX.map(t=>[t.date,t.description,t.type,t.project,t.amount,t.payment,t.category,t.account,t.status,t.ref,t.notes].map(v=>`"${String(v||'').replace(/"/g,'""')}"`));
+  const csv=[h,...rows].map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`limra_${today()}.csv`;a.click();toast('✓ CSV downloaded');
+}
+
+function testConnection(){
+  const debugEl=document.getElementById('debug-out');
+  debugEl.style.display='block';
+  if(!url){debugEl.textContent='❌ No URL saved. Paste your Web App URL and click Connect.';return;}
+  debugEl.textContent='Testing URL:\n'+url+'\n\nSending GET request…';
+  fetch(url+'?t='+Date.now())
+    .then(r=>{
+      debugEl.textContent+=('\n\nHTTP Status: '+r.status+' '+r.statusText);
+      return r.text();
+    })
+    .then(text=>{
+      debugEl.textContent+=('\n\nRaw Response (first 500 chars):\n'+text.substring(0,500));
+      try{
+        const j=JSON.parse(text);
+        if(j.data) debugEl.textContent+=('\n\n✅ Valid! '+j.data.length+' rows found.');
+        else if(j.error) debugEl.textContent+=('\n\n⚠ Script returned error: '+j.error);
+        else debugEl.textContent+=('\n\n⚠ Unexpected structure: '+JSON.stringify(j).substring(0,200));
+      }catch(e){
+        debugEl.textContent+=('\n\n❌ Response is NOT valid JSON.\nCheck that:\n1. Script is deployed as Web App\n2. Access is set to "Anyone"\n3. You copied the Web App URL (not the script editor URL)');
+      }
+    })
+    .catch(e=>{
+      debugEl.textContent+=('\n\n❌ Network error: '+e.message+'\n\nPossible causes:\n- Wrong URL\n- Not deployed as Web App\n- Network/firewall blocking request');
+    });
+}
+function saveLocal(){localStorage.setItem('L_tx',JSON.stringify(TX));}
+function fmt(n){return '₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:0});}
+function fmtD(d){if(!d)return'';const dt=new Date(d);return`${dt.getDate()} ${MO[dt.getMonth()]} ${dt.getFullYear()}`;}
+function today(){return new Date().toISOString().split('T')[0];}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cap(s){return s?s[0].toUpperCase()+s.slice(1).toLowerCase():'';}
+function tEmoji(t){return t==='expense'?'💸':t==='income'?'💰':'🔄';}
+function pIcon(p){return p==='Cash'?'💵':p==='UPI'?'📱':'🏦';}
+function setSpin(on){document.getElementById('sync-icon').classList.toggle('spinning',on);}
+function setDot(st,tx){const d=document.getElementById('sdot'),s=document.getElementById('stext');if(d){d.className='dot '+st;}if(s)s.textContent=tx;}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+</script>
+</body>
+</html>
